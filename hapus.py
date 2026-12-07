@@ -1,7 +1,8 @@
-from produk import daftar_produk, cari_index_by_kode  
+from produk import daftar_produk, cari_index_by_kode, hapus_inti
 from validasi import input_konfirmasi, input_tidak_kosong  
 from tampilan import cetak_tabel
 from riwayat import catat_riwayat, ringkasan_produk, AKSI_HAPUS
+from undo import rekam_undo
 
 def hapus_produk():
     """Fitur 6: menghapus produk berdasarkan kode setelah operator konfirmasi."""
@@ -27,9 +28,11 @@ def hapus_produk():
 
     if input_konfirmasi(f"Yakin ingin menghapus '{produk['nama']}'? (y/n): "):  
         nama = produk["nama"]  
+        produk_dihapus, posisi = hapus_inti(kode)
 
         catat_riwayat(AKSI_HAPUS, produk, ringkasan_produk(produk), "-")
 
+        rekam_undo(AKSI_HAPUS, kode, produk_dihapus.copy(), posisi)
         del daftar_produk[index]  # hapus langsung dari list yang sama  
         print(f"Produk {nama} berhasil dihapus dari sistem.")  
     else:  

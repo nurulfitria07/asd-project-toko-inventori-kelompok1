@@ -1,5 +1,6 @@
 from validasi import input_tidak_kosong, input_harga, input_stok
 from riwayat import catat_riwayat, ringkasan_produk, AKSI_TAMBAH
+from undo import rekam_undo
 
 daftar_produk = []
 
@@ -41,10 +42,14 @@ def tambah_produk():
     stok = input_stok("Stok        : ")
 
     produk_baru = buat_produk(kode, nama, kategori, harga, stok)
+    tambah_inti(produk_baru) 
+
+    produk_baru = buat_produk(kode, nama, kategori, harga, stok)
     daftar_produk.append(produk_baru)
     print(f"Produk {nama} berhasil ditambahkan.")
 
     catat_riwayat(AKSI_TAMBAH, produk_baru, "-", ringkasan_produk(produk_baru))
+    rekam_undo(AKSI_TAMBAH, kode, "-")
 
 def tambah_inti(produk):
     daftar_produk.append(produk)

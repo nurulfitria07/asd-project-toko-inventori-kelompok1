@@ -45,3 +45,16 @@ def tambah_produk():
     print(f"Produk {nama} berhasil ditambahkan.")
 
     catat_riwayat(AKSI_TAMBAH, produk_baru, "-", ringkasan_produk(produk_baru))
+
+def tambah_inti(produk):
+    daftar_produk.append(produk)
+
+def hapus_inti(kode):
+    index = cari_index_by_kode(kode)
+    if index == -1:
+        return None
+    produk = daftar_produk.pop(index)
+    return produk, index
+
+def sisip_inti(posisi, produk):
+    daftar_produk.insert(posisi, produk)

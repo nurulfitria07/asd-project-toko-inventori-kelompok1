@@ -20,3 +20,15 @@ class Stack:
 
     def size(self):
         return len(self._isi)
+    
+stack_undo = Stack()
+
+def rekam_undo(aksi, kode_produk, data_pulih, posisi=None):
+    entri = {
+        "aksi": aksi,
+        "kode_produk": kode_produk,
+        "data_pulih": data_pulih,
+    }
+    if posisi is not None:
+        entri["posisi"] = posisi
+    stack_undo.push(entri)

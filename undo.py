@@ -63,3 +63,8 @@ def lihat_aksi_terakhir():
     entri = stack_undo.peek()
     print(f"Aksi yang bisa dibatalkan: {stack_undo.size()}")
     print(f"Aksi terakhir: {_deskripsi_entri(entri)}")
+
+def undo_terakhir():
+    """KERANGKA: belum membatalkan apa pun. Diisi Angga (U3)."""
+    print("\n--- UNDO AKSI TERAKHIR ---")
+    print("Fitur Undo belum tersedia.")

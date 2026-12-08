@@ -26,10 +26,11 @@ def update_stok():
     stok_baru = input_stok("Stok baru (angka bulat >= 0): ")
 
     stok_lama = produk["stok"]
-    produk["stok"] = stok_baru
+    stok_lama = ubah_stok_inti(kode, stok_baru)
     print(f"Stok produk {produk['nama']} berhasil diperbarui: "
           f"{stok_lama} menjadi {stok_baru}")
     catat_riwayat(AKSI_UBAH_STOK, produk, str(stok_lama), str(stok_baru))
+    rekam_undo(AKSI_UBAH_STOK, kode, stok_lama)
 
 def update_harga():
     """Fitur 5: mengganti harga satuan produk dengan nilai baru."""

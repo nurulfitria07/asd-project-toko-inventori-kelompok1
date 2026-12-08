@@ -33,8 +33,9 @@ AKSI_TAMBAH = "TAMBAH"
 AKSI_UBAH_STOK = "UBAH_STOK"
 AKSI_UBAH_HARGA = "UBAH_HARGA"
 AKSI_HAPUS = "HAPUS"
+AKSI_UNDO = "UNDO"
 
-DAFTAR_AKSI = [AKSI_TAMBAH, AKSI_UBAH_STOK, AKSI_UBAH_HARGA, AKSI_HAPUS]
+DAFTAR_AKSI = [AKSI_TAMBAH, AKSI_UBAH_STOK, AKSI_UBAH_HARGA, AKSI_HAPUS, AKSI_UNDO]
 
 def angka_ke_teks(angka):
     angka = float(angka)
@@ -45,7 +46,7 @@ def angka_ke_teks(angka):
 def ringkasan_produk(produk):
     return f"stok={produk['stok']}; harga={angka_ke_teks(produk['harga'])}"
 
-def catat_riwayat(aksi, produk, nilai_lama, nilai_baru):
+def catat_riwayat(aksi, produk, nilai_lama, nilai_baru, aksi_dibatalkan='-'):
     riwayat = {
         "no_urut": daftar_riwayat.jumlah + 1,
         "aksi": aksi,
@@ -54,5 +55,6 @@ def catat_riwayat(aksi, produk, nilai_lama, nilai_baru):
         "nilai_lama": nilai_lama,
         "nilai_baru": nilai_baru,
         "waktu": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "aksi_dibatalkan": aksi_dibatalkan,
     }
     daftar_riwayat.insert_akhir(riwayat)

@@ -43,9 +43,6 @@ def tambah_produk():
 
     produk_baru = buat_produk(kode, nama, kategori, harga, stok)
     tambah_inti(produk_baru) 
-
-    produk_baru = buat_produk(kode, nama, kategori, harga, stok)
-    daftar_produk.append(produk_baru)
     print(f"Produk {nama} berhasil ditambahkan.")
 
     catat_riwayat(AKSI_TAMBAH, produk_baru, "-", ringkasan_produk(produk_baru))

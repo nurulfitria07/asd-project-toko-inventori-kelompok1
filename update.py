@@ -28,7 +28,7 @@ def update_stok():
     produk["stok"] = stok_baru
     print(f"Stok produk {produk['nama']} berhasil diperbarui: "
           f"{stok_lama} menjadi {stok_baru}")
-    catat_riwayat(AKSI_UBAH_STOK, produk, stok_lama, stok_baru)
+    catat_riwayat(AKSI_UBAH_STOK, produk, str(stok_lama), str(stok_baru))
 
 def update_harga():
     """Fitur 5: mengganti harga satuan produk dengan nilai baru."""

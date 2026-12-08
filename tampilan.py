@@ -99,6 +99,11 @@ def cetak_header_tabel_riwayat():
     print(header)
     print(garis)
 
+def _teks_aksi(riwayat):
+    if riwayat["aksi"] == "UNDO":
+        return f"UNDO ({riwayat.get('aksi_dibatalkan', '-')})"
+    return riwayat["aksi"]
+
 def cetak_baris_riwayat(riwayat): #mencetak satu baris tabel dari satu dict riwayat
     sel = [
         str(riwayat["no_urut"]),

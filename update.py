@@ -2,6 +2,7 @@ from produk import daftar_produk, cari_index_by_kode
 from validasi import input_tidak_kosong, input_harga, input_stok
 from tampilan import format_rupiah
 from riwayat import catat_riwayat, angka_ke_teks, AKSI_UBAH_STOK, AKSI_UBAH_HARGA
+from undo import rekam_undo
 
 def update_stok():
     """Fitur 4: mengganti stok produk dengan nilai baru (bukan penambahan)."""
@@ -56,3 +57,19 @@ def update_harga():
     print(f"Harga produk {produk['nama']} berhasil diperbarui: "
           f"{format_rupiah(harga_lama)} menjadi {format_rupiah(harga_baru)}")
     catat_riwayat(AKSI_UBAH_HARGA, produk, angka_ke_teks(harga_lama), angka_ke_teks(harga_baru))
+
+def ubah_stok_inti(kode, stok_baru):
+    index = cari_index_by_kode(kode)
+    if index == -1:
+        return None
+    stok_lama = daftar_produk[index]["stok"]
+    daftar_produk[index]["stok"] = stok_baru
+    return stok_lama
+
+def ubah_harga_inti(kode, harga_baru):
+    index = cari_index_by_kode(kode)
+    if index == -1:
+        return None
+    harga_lama = daftar_produk[index]["harga"]
+    daftar_produk[index]["harga"] = harga_baru
+    return harga_lama

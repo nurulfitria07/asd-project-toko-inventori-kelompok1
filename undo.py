@@ -1,8 +1,11 @@
 from riwayat import (angka_ke_teks, AKSI_TAMBAH, AKSI_UBAH_STOK, AKSI_UBAH_HARGA, AKSI_HAPUS)
+from produk import daftar_produk, cari_index_by_kode, hapus_inti, sisip_inti
+from update import ubah_stok_inti, ubah_harga_inti
+from riwayat import catat_riwayat, ringkasan_produk, AKSI_UNDO
 
 class Stack:
     def __init__(self):
-        self._isi = []   # wadah; awalan _ berarti "jangan diakses dari luar"
+        self._isi = []   
 
     def push(self, item):
         self._isi.append(item)
@@ -54,17 +57,61 @@ def _deskripsi_entri(entri):
 def lihat_aksi_terakhir():
     print("\n--- LIHAT AKSI TERAKHIR ---")
 
-    # Wajib cek is_empty() dulu sebelum peek()
     if stack_undo.is_empty():
         print("Tidak ada aksi yang bisa dibatalkan.")
         return
 
-    # Wajib memakai peek(), bukan pop() lalu push() ulang
     entri = stack_undo.peek()
     print(f"Aksi yang bisa dibatalkan: {stack_undo.size()}")
     print(f"Aksi terakhir: {_deskripsi_entri(entri)}")
 
 def undo_terakhir():
-    """KERANGKA: belum membatalkan apa pun. Diisi Angga (U3)."""
     print("\n--- UNDO AKSI TERAKHIR ---")
-    print("Fitur Undo belum tersedia.")
+    if stack_undo.is_empty():
+        print("Tidak ada aksi yang bisa dibatalkan.")
+        return
+    
+    entri = stack_undo.pop()
+    aksi = entri["aksi"]
+    kode = entri["kode_produk"]
+
+    if aksi == AKSI_TAMBAH:
+        hasil = hapus_inti(kode)
+        if hasil is None:
+            print(f"Undo gagal: produk dengan kode '{kode}' tidak ditemukan.")
+            return
+        produk, _posisi = hasil
+        catat_riwayat(AKSI_UNDO, produk, ringkasan_produk(produk), "-",
+                      aksi_dibatalkan=aksi)
+        print(f"Undo berhasil: penambahan produk {produk['nama']} dibatalkan.")
+
+    elif aksi == AKSI_UBAH_STOK:
+        stok_lama = entri["data_pulih"]
+        stok_sekarang = ubah_stok_inti(kode, stok_lama)
+        if stok_sekarang is None:
+            print(f"Undo gagal: produk dengan kode '{kode}' tidak ditemukan.")
+            return
+        produk = daftar_produk[cari_index_by_kode(kode)]
+        catat_riwayat(AKSI_UNDO, produk, str(stok_sekarang), str(stok_lama),
+                      aksi_dibatalkan=aksi)
+        print(f"Undo berhasil: stok produk {produk['nama']} dikembalikan dari "
+              f"{stok_sekarang} menjadi {stok_lama}.")
+
+    elif aksi == AKSI_UBAH_HARGA:
+        harga_lama = entri["data_pulih"]
+        harga_sekarang = ubah_harga_inti(kode, harga_lama)
+        if harga_sekarang is None:
+            print(f"Undo gagal: produk dengan kode '{kode}' tidak ditemukan.")
+            return
+        produk = daftar_produk[cari_index_by_kode(kode)]
+        catat_riwayat(AKSI_UNDO, produk, angka_ke_teks(harga_sekarang),
+                      angka_ke_teks(harga_lama), aksi_dibatalkan=aksi)
+        print(f"Undo berhasil: harga produk {produk['nama']} dikembalikan dari "
+              f"{_rupiah(harga_sekarang)} menjadi {_rupiah(harga_lama)}.")
+
+    elif aksi == AKSI_HAPUS:
+        produk = entri["data_pulih"]
+        sisip_inti(entri["posisi"], produk)
+        catat_riwayat(AKSI_UNDO, produk, "-", ringkasan_produk(produk),
+                      aksi_dibatalkan=aksi)
+        print(f"Undo berhasil: produk {produk['nama']} dikembalikan ke daftar.")

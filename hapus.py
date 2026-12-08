@@ -33,7 +33,6 @@ def hapus_produk():
         catat_riwayat(AKSI_HAPUS, produk, ringkasan_produk(produk), "-")
 
         rekam_undo(AKSI_HAPUS, kode, produk_dihapus.copy(), posisi)
-        del daftar_produk[index]  # hapus langsung dari list yang sama  
         print(f"Produk {nama} berhasil dihapus dari sistem.")  
     else:  
         print("Penghapusan dibatalkan.")  

@@ -7,6 +7,7 @@ from tampilan import tampilkan_semua_riwayat
 from pencarian import tampilkan_riwayat_produk
 from riwayat_terbaru import tampilkan_riwayat_terbaru
 from undo import undo_terakhir, lihat_aksi_terakhir 
+from antrean import masuk_antrean, layani_terdepan, lihat_antrean
 
 MENU = {
     "1": ("Tambah produk baru", tambah_produk),
@@ -20,6 +21,9 @@ MENU = {
     "9": ("Riwayat terbaru", tampilkan_riwayat_terbaru),
     "10": ("Undo aksi terakhir", undo_terakhir),
     "11": ("Lihat aksi terakhir", lihat_aksi_terakhir),
+    "12": ("Masuk antrean checkout", masuk_antrean),
+    "13": ("Layani pelanggan terdepan", layani_terdepan),
+    "14": ("Lihat antrean", lihat_antrean),
 }
 
 def tampilkan_menu():

@@ -84,3 +84,17 @@ def input_jumlah_riwayat(prompt):
             print("Error: jumlah harus lebih dari 0.")
         else:
             return jumlah
+
+def input_jumlah_item(prompt):
+    while True:
+        teks = input(prompt).strip()
+        try:
+            jumlah = int(teks)  # "abc" atau "2.5" akan memicu ValueError
+        except ValueError:
+            print("Jumlah harus berupa angka bulat lebih dari 0.")
+            continue
+
+        if jumlah <= 0:
+            print("Jumlah harus berupa angka bulat lebih dari 0.")
+        else:
+            return jumlah

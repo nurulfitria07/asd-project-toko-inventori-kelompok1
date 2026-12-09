@@ -1,6 +1,4 @@
 from riwayat import (angka_ke_teks, AKSI_TAMBAH, AKSI_UBAH_STOK, AKSI_UBAH_HARGA, AKSI_HAPUS)
-from produk import daftar_produk, cari_index_by_kode, hapus_inti, sisip_inti
-from update import ubah_stok_inti, ubah_harga_inti
 from riwayat import catat_riwayat, ringkasan_produk, AKSI_UNDO
 
 class Stack:
@@ -70,7 +68,10 @@ def undo_terakhir():
     if stack_undo.is_empty():
         print("Tidak ada aksi yang bisa dibatalkan.")
         return
-    
+
+    from produk import daftar_produk, cari_index_by_kode, hapus_inti, sisip_inti
+    from update import ubah_stok_inti, ubah_harga_inti
+
     entri = stack_undo.pop()
     aksi = entri["aksi"]
     kode = entri["kode_produk"]

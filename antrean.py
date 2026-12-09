@@ -26,3 +26,5 @@ class Queue:
 
     def to_list(self):
         return list(self._data)
+    
+antrean_checkout = Queue()

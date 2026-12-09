@@ -28,3 +28,12 @@ class Queue:
         return list(self._data)
     
 antrean_checkout = Queue()
+
+def masuk_antrean():
+    print("Fitur Masuk antrean belum tersedia.")
+
+def lihat_antrean():
+    print("Fitur Lihat antrean belum tersedia.")
+
+def layani_terdepan():
+    print("Fitur Layani pelanggan belum tersedia.")

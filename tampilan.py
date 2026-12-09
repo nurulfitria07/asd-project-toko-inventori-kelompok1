@@ -82,7 +82,7 @@ def tampilkan_semua_produk():
     print(f"\nTotal: {len(daftar_produk)} produk.")
 
 NAMA_KOLOM_RIWAYAT = ["No", "Waktu", "Aksi", "Kode", "Nama Produk","Nilai Lama", "Nilai Baru"]
-LEBAR_KOLOM_RIWAYAT = [4, 19, 10, 7, 12, 24, 24]  # total 118 karakter dengan pemisah
+LEBAR_KOLOM_RIWAYAT = [4, 19, 17, 7, 11, 21, 22]
 RATA_KOLOM_RIWAYAT = ["kanan", "kiri", "kiri", "kiri", "kiri", "kiri", "kiri"]
 
 def _potong_teks(teks, lebar):
@@ -108,7 +108,7 @@ def cetak_baris_riwayat(riwayat): #mencetak satu baris tabel dari satu dict riwa
     sel = [
         str(riwayat["no_urut"]),
         riwayat["waktu"],
-        riwayat["aksi"],
+        _teks_aksi(riwayat),
         riwayat["kode_produk"],
         riwayat["nama_produk"],
         riwayat["nilai_lama"],

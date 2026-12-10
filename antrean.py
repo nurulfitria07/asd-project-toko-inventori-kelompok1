@@ -169,5 +169,64 @@ def tampilkan_keranjang(pelanggan):
     print(f"\nTotal belanja: {format_rupiah(total)}")
     return total
 
+from validasi import input_konfirmasi
+from update import ubah_stok_inti
+from riwayat import catat_riwayat, AKSI_CHECKOUT
+from undo import kosongkan_undo
+
+def _periksa_keranjang(pelanggan):
+    for item in pelanggan["keranjang"]:
+        kode = item["kode_produk"]
+        index = cari_index_by_kode(kode)
+        if index == -1:
+            return f"produk {kode} sudah tidak ada"
+
+        produk = daftar_produk[index]
+        if item["jumlah"] > produk["stok"]:
+            return (f"stok {produk['nama']} tidak cukup "
+                    f"(diminta {item['jumlah']}, tersedia {produk['stok']})")
+    return None
+
+
 def layani_terdepan():
-    print("Fitur Layani pelanggan belum tersedia.")
+    print("\n--- LAYANI PELANGGAN TERDEPAN ---")
+
+    # Wajib cek is_empty() dulu sebelum front()
+    if antrean_checkout.is_empty():
+        print("Tidak ada pelanggan dalam antrean.")
+        return
+
+    pelanggan = antrean_checkout.front()   # mengintip, urutan tidak berubah
+    nama = pelanggan["nama_pelanggan"]
+    nomor = pelanggan["no_antrean"]
+
+    # Putaran 1: periksa semua item terhadap data produk SAAT INI
+    alasan = _periksa_keranjang(pelanggan)
+    if alasan is not None:
+        antrean_checkout.dequeue()   # gagal divalidasi: pelanggan dikeluarkan
+        print(f"Pelanggan {nama} (no. {nomor}) tidak dapat dilayani: "
+              f"{alasan}. Pelanggan dikeluarkan dari antrean.")
+        return
+
+    total = tampilkan_keranjang(pelanggan)
+    print()
+
+    if not input_konfirmasi("Layani pelanggan ini? (y/n): "):
+        print(f"Pelayanan dibatalkan. Pelanggan {nama} tetap berada "
+              f"di urutan terdepan.")
+        return
+
+    # Putaran 2: semua item sudah lolos, sekarang stok boleh dikurangi
+    for item in pelanggan["keranjang"]:
+        kode = item["kode_produk"]
+        produk = daftar_produk[cari_index_by_kode(kode)]
+        stok_baru = produk["stok"] - item["jumlah"]
+        stok_lama = ubah_stok_inti(kode, stok_baru)
+
+        catat_riwayat(AKSI_CHECKOUT, produk, str(stok_lama), str(stok_baru))
+
+    # [Q5] Checkout adalah titik final: aksi sebelumnya tidak boleh di-undo lagi
+    kosongkan_undo()
+    antrean_checkout.dequeue()  
+    print(f"Checkout berhasil: pelanggan {nama} (no. {nomor}) dilayani. "
+          f"Total {format_rupiah(total)}.")

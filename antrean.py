@@ -170,7 +170,8 @@ def tampilkan_keranjang(pelanggan):
     return total
 
 from validasi import input_konfirmasi
-
+from update import ubah_stok_inti
+from riwayat import catat_riwayat, AKSI_CHECKOUT
 
 def _periksa_keranjang(pelanggan):
     for item in pelanggan["keranjang"]:
@@ -214,5 +215,15 @@ def layani_terdepan():
               f"di urutan terdepan.")
         return
 
-    # Sementara: pengurangan stok diisi di commit berikutnya
-    print("Konfirmasi diterima. Pengurangan stok belum tersedia.")
+    # Putaran 2: semua item sudah lolos, sekarang stok boleh dikurangi
+    for item in pelanggan["keranjang"]:
+        kode = item["kode_produk"]
+        produk = daftar_produk[cari_index_by_kode(kode)]
+        stok_baru = produk["stok"] - item["jumlah"]
+        stok_lama = ubah_stok_inti(kode, stok_baru)
+
+        catat_riwayat(AKSI_CHECKOUT, produk, str(stok_lama), str(stok_baru))
+
+    antrean_checkout.dequeue()  
+    print(f"Checkout berhasil: pelanggan {nama} (no. {nomor}) dilayani. "
+          f"Total {format_rupiah(total)}.")

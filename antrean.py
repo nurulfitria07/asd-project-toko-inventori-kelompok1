@@ -103,7 +103,33 @@ def masuk_antrean():
           f"Posisi antrean: {antrean_checkout.size()}.")
     
 def lihat_antrean():
-    print("Fitur Lihat antrean belum tersedia.")
+    print("\n--- LIHAT ANTREAN ---")
+
+    if antrean_checkout.is_empty():
+        print("Antrean kosong.")
+        return
+
+    print(f"Jumlah pelanggan menunggu: {antrean_checkout.size()}\n")
+
+    # Isi tabel dari to_list()
+    semua_baris = []
+    for posisi, pelanggan in enumerate(antrean_checkout.to_list(), start=1):
+        jumlah_jenis = len(pelanggan["keranjang"])
+        total_unit = sum(item["jumlah"] for item in pelanggan["keranjang"])
+        semua_baris.append([
+            str(posisi),
+            str(pelanggan["no_antrean"]),
+            pelanggan["nama_pelanggan"],
+            str(jumlah_jenis),
+            str(total_unit),
+        ])
+
+    _cetak_tabel_teks(
+        ["Posisi", "No. Antrean", "Nama Pelanggan", "Jumlah Jenis Produk", "Total Unit"],
+        ["kanan", "kanan", "kiri", "kanan", "kanan"], semua_baris)
+
+    depan = antrean_checkout.front()
+    print(f"\nTerdepan: no. {depan['no_antrean']} {depan['nama_pelanggan']}.")
 
 def _cetak_tabel_teks(nama_kolom, rata_kolom, semua_baris):
     lebar = []

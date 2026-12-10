@@ -172,6 +172,7 @@ def tampilkan_keranjang(pelanggan):
 from validasi import input_konfirmasi
 from update import ubah_stok_inti
 from riwayat import catat_riwayat, AKSI_CHECKOUT
+from undo import kosongkan_undo
 
 def _periksa_keranjang(pelanggan):
     for item in pelanggan["keranjang"]:
@@ -224,6 +225,8 @@ def layani_terdepan():
 
         catat_riwayat(AKSI_CHECKOUT, produk, str(stok_lama), str(stok_baru))
 
+    # [Q5] Checkout adalah titik final: aksi sebelumnya tidak boleh di-undo lagi
+    kosongkan_undo()
     antrean_checkout.dequeue()  
     print(f"Checkout berhasil: pelanggan {nama} (no. {nomor}) dilayani. "
           f"Total {format_rupiah(total)}.")

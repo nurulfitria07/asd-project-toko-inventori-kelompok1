@@ -169,5 +169,50 @@ def tampilkan_keranjang(pelanggan):
     print(f"\nTotal belanja: {format_rupiah(total)}")
     return total
 
+from validasi import input_konfirmasi
+
+
+def _periksa_keranjang(pelanggan):
+    for item in pelanggan["keranjang"]:
+        kode = item["kode_produk"]
+        index = cari_index_by_kode(kode)
+        if index == -1:
+            return f"produk {kode} sudah tidak ada"
+
+        produk = daftar_produk[index]
+        if item["jumlah"] > produk["stok"]:
+            return (f"stok {produk['nama']} tidak cukup "
+                    f"(diminta {item['jumlah']}, tersedia {produk['stok']})")
+    return None
+
+
 def layani_terdepan():
-    print("Fitur Layani pelanggan belum tersedia.")
+    print("\n--- LAYANI PELANGGAN TERDEPAN ---")
+
+    # Wajib cek is_empty() dulu sebelum front()
+    if antrean_checkout.is_empty():
+        print("Tidak ada pelanggan dalam antrean.")
+        return
+
+    pelanggan = antrean_checkout.front()   # mengintip, urutan tidak berubah
+    nama = pelanggan["nama_pelanggan"]
+    nomor = pelanggan["no_antrean"]
+
+    # Putaran 1: periksa semua item terhadap data produk SAAT INI
+    alasan = _periksa_keranjang(pelanggan)
+    if alasan is not None:
+        antrean_checkout.dequeue()   # gagal divalidasi: pelanggan dikeluarkan
+        print(f"Pelanggan {nama} (no. {nomor}) tidak dapat dilayani: "
+              f"{alasan}. Pelanggan dikeluarkan dari antrean.")
+        return
+
+    total = tampilkan_keranjang(pelanggan)
+    print()
+
+    if not input_konfirmasi("Layani pelanggan ini? (y/n): "):
+        print(f"Pelayanan dibatalkan. Pelanggan {nama} tetap berada "
+              f"di urutan terdepan.")
+        return
+
+    # Sementara: pengurangan stok diisi di commit berikutnya
+    print("Konfirmasi diterima. Pengurangan stok belum tersedia.")

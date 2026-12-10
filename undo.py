@@ -36,6 +36,10 @@ def rekam_undo(aksi, kode_produk, data_pulih, posisi=None):
         entri["posisi"] = posisi
     stack_undo.push(entri)
 
+def kosongkan_undo():
+    while not stack_undo.is_empty():
+        stack_undo.pop()
+
 def _rupiah(angka):
     from tampilan import format_rupiah
     return format_rupiah(angka)

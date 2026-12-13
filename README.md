@@ -16,6 +16,11 @@
 
 Sistem Manajemen Toko / Inventori adalah program berbasis terminal yang ditulis dengan Python untuk membantu operator mengelola data produk toko. Data produk disimpan dalam list berisi dictionary (array of struct) dengan atribut kode, nama, kategori, harga, dan stok. Program dilengkapi validasi input agar data yang masuk selalu benar dan konfirmasi sebelum penghapusan agar tidak terjadi salah hapus.
 
+Pada Tahap 2, sistem mencatat **riwayat transaksi** setiap kali produk ditambah,
+stok diubah, harga diubah, atau produk dihapus. Riwayat disimpan dalam
+**Doubly Linked List** buatan sendiri (`riwayat.py`), bukan list atau deque bawaan
+Python. Seluruh data hanya berada di memori, sehingga hilang saat program ditutup.
+
 ## 3. Cara Menjalankan
 
 ```bash
@@ -37,6 +42,9 @@ asd-project-toko-kelompok1/
 ├── tampilan.py     # format tabel & rupiah + tampilkan semua produk
 ├── pencarian.py    # cari produk
 ├── hapus.py        # hapus produk
+├── riwayat.py      # Node, Doubly Linked List, catat_riwayat() (R1)
+├── riwayat_terbaru.py # R4
+├── catatan-tahap2.md  # catatan teknis Tahap 2
 └── README.md
 ```
 
@@ -54,6 +62,19 @@ asd-project-toko-kelompok1/
 
 Fitur pendukung: validasi input teks, harga, stok, dan konfirmasi (`validasi.py`), serta format harga rupiah (contoh: `Rp 15.000`).
 
+### Fitur Tahap 2: Riwayat Transaksi (Linked List)
+
+|Kode|          Fitur          |Menu|                        Keterangan                           |
+|----|-------------------------|----|-------------------------------------------------------------|
+| R1 | Pencatatan otomatis     | -  | Dicatat setelah F1, F4, F5, dan F6 berhasil                 |
+|    |                         |    | Aksi gagal atau dibatalkan tidakdicatat.                    |
+| R2 | Tampilkan semua riwayat | 7  | Dari terlama ke terbaru, dengan ringkasan jumlah per aksi   |
+| R3 | Riwayat per produk      | 8  | Berdasarkan kode produk. Produk yang sudah dihapus tetap    |
+|    |                         |    | bisa                                                        |
+|    |                         |    | dicari.                                                     |
+| R4 | Riwayat terbaru         | 9  | N riwayat terakhir, dari terbaru ke terlama (traversal      |
+|    |                         |    | mundur lewat `tail` dan `prev`)                             |
+
 ## 5. Pembagian Tugas
 
 |      Anggota    |                                        Tugas                                          |            File            |
@@ -69,3 +90,74 @@ Fitur pendukung: validasi input teks, harga, stok, dan konfirmasi (`validasi.py`
 |                 | (`tampilkan_semua_produk`)                                                            | `tampilan.py`              |
 | Ikhwan Nurhakim | Membuat Fitur 3: `cari_by_kode`, `cari_by_nama`, dan `cari_produk`                    | `pencarian.py`             |
 # asd-project-toko-inventori-kelompok1
+
+### Tahap 2
+
+|     Anggota    |     File            |                    Tanggung jawab                    |
+|----------------|---------------------|------------------------------------------------------|
+| Ikhwan Nurhakim| `riwayat.py`,       | Class `Node` dan `LinkedListRiwayat` (Singly, lalu   |
+|                | `catatan-tahap2.md` | upgrade ke Doubly dengan `prev` dan `tail`)          |
+| Nurul Fitria   | `riwayat.py`,       | R1: `catat_riwayat()`, pencatatan di F1, menu 7, 8, 9|
+|                | `produk.py`,        |                                                      |
+|                |  `main.py`          |                                                      |
+| Raysah Naysila | `update.py`,        | R1: pencatatan di F4, F5, F6                         |
+|                |  `hapus.py`,        | R4`tampilkan_riwayat_terbaru()`                      |
+|                | `riwayat_terbaru.py`|                                                      |
+|   Nala Adyuta  | `tampilan.py`,      | R2: `tampilkan_semua_riwayat()` dan helper tabel     |
+|                | `README.md`         | riwayat                                              |
+|  Angga Faisal  | `pencarian.py`,     | R3: `tampilkan_riwayat_produk()`, validator          |
+|                |  `validasi.py`      | `input_jumlah_riwayat()`, pengujian                  |
+
+### Tahap 3: Undo (Stack)
+
+| Menu | Fitur | Keterangan |
+|---|---|---|
+| - | U1 Stack | Class Stack buatan sendiri dengan push, pop, peek, is_empty, size |
+| - | U2 Rekam aksi | Aksi yang berhasil direkam ke stack: TAMBAH, UBAH_STOK, UBAH_HARGA, HAPUS |
+| 10 | U3 Undo aksi terakhir | Membatalkan satu aksi paling atas stack (urutan LIFO) |
+| - | U4 Catat Undo ke riwayat | Tercatat sebagai UNDO (aksi yang dibatalkan) di R2, R3, dan R4 |
+| 11 | U5 Lihat aksi terakhir | Menampilkan jumlah dan aksi teratas tanpa membatalkannya |
+
+Catatan: Undo yang gagal (stack kosong) tidak dicatat di riwayat, dan produk yang dihapus kembali di posisi semula.
+
+### Struktur File
+
+```
+main.py       # menu utama (menu 1 sampai 11)
+produk.py     # data produk, fungsi inti tambah dan hapus, F1
+tampilan.py   # tabel, format Rupiah, F2, tampilan riwayat
+pencarian.py  # F3, R3
+update.py     # F4, F5, fungsi inti ubah stok dan harga
+hapus.py      # F6
+validasi.py   # validasi input
+riwayat.py    # Doubly Linked List, pencatatan riwayat
+riwayat_terbaru.py  # R4
+undo.py       # Stack, rekam undo, Undo, Lihat aksi terakhir
+```
+
+## 5. Pembagian Tugas
+
+### Tahap 3: Undo (Stack)
+
+| Anggota | Branch | Tugas | File |
+|---|---|---|---|
+| Ikhwan | u1-stack | U1 class Stack, U2 fungsi rekam_undo(), U5 Lihat aksi terakhir, kerangka undo_terakhir(), menu 10 dan 11, README | undo.py, main.py, README.md |
+| Nurul | u2-tambah-hapus | U2 untuk F1 dan F6: fungsi inti tambah_inti, hapus_inti, sisip_inti, dan perekaman aksi TAMBAH dan HAPUS | produk.py, hapus.py |
+| Raysah | u2-ubah | U2 untuk F4 dan F5: fungsi inti ubah_stok_inti, ubah_harga_inti, dan perekaman aksi UBAH_STOK dan UBAH_HARGA | update.py |
+| Angga | u3-undo | U3 undo_terakhir() untuk empat jenis aksi | undo.py |
+| Nala | u4-riwayat | U4 aksi UNDO dan atribut aksi_dibatalkan di riwayat, serta uji wajib (a sampai d) dan bukti | riwayat.py, tampilan.py |
+
+## Catatan untuk Laporan Akhir (Tahap 3)
+
+1. **Struktur data dan alasannya.** Undo memakai Stack (LIFO) karena aksi yang paling baru dilakukan harus dibatalkan terlebih dulu. Tiap elemen menyimpan aksi, kode produk, data untuk memulihkan, dan posisi (untuk HAPUS). Nilai lama disimpan, bukan salinan seluruh data.
+2. **Alternatif yang tidak dipilih.** Queue (FIFO) akan membatalkan aksi paling lama terlebih dulu, sehingga data bisa salah. Riwayat Linked List tidak dipakai untuk stack karena riwayat hanya bertambah dan tidak boleh dihapus.
+3. **Kompleksitas.** push, pop, peek, is_empty, dan size semuanya O(1) karena hanya menyentuh ujung list.
+4. **Kendala dan solusinya.** Impor melingkar antara undo.py, produk.py, dan tampilan.py, diatasi dengan menunda impor di dalam fungsi.
+5. **Bukti.** 
+| Bukti | Link commit atau screenshot |
+|---|---|
+| U1: riwayat tercatat setelah F1, F4, F5, F6 | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/a9f046e5f341708a0a4e071ace05be437646f020` |
+| U2: tampil semua riwayat dan ringkasan | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/c092c052a183d723a85a00bcdd237b1f581f6970` |
+| U3: riwayat per produk (termasuk produk yang sudah dihapus) | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/a6a6dab242d8612468081cb121dd1b2c3f7402a1` |
+| U4: N riwayat terbaru | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/e4fe455485457e525b1d3781b09200b744cb7d46` |
+| U5: Lihat aksi terakhir | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/6ba9925bcc048867d67462c8ab698222fcef22c3` |

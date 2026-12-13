@@ -3,6 +3,11 @@ from tampilan import cetak_header, tampilkan_semua_produk
 from pencarian import cari_produk
 from update import update_stok, update_harga
 from hapus import hapus_produk
+from tampilan import tampilkan_semua_riwayat
+from pencarian import tampilkan_riwayat_produk
+from riwayat_terbaru import tampilkan_riwayat_terbaru
+from undo import undo_terakhir, lihat_aksi_terakhir 
+from antrean import masuk_antrean, layani_terdepan, lihat_antrean
 
 MENU = {
     "1": ("Tambah produk baru", tambah_produk),
@@ -11,6 +16,14 @@ MENU = {
     "4": ("Update stok produk", update_stok),
     "5": ("Update harga produk", update_harga),
     "6": ("Hapus produk", hapus_produk),
+    "7": ("Tampilkan riwayat transaksi", tampilkan_semua_riwayat),
+    "8": ("Riwayat per produk", tampilkan_riwayat_produk),
+    "9": ("Riwayat terbaru", tampilkan_riwayat_terbaru),
+    "10": ("Undo aksi terakhir", undo_terakhir),
+    "11": ("Lihat aksi terakhir", lihat_aksi_terakhir),
+    "12": ("Masuk antrean checkout", masuk_antrean),
+    "13": ("Layani pelanggan terdepan", layani_terdepan),
+    "14": ("Lihat antrean", lihat_antrean),
 }
 
 def tampilkan_menu():
@@ -33,7 +46,7 @@ def main():
         tampilkan_menu()
 
         try:
-            pilihan = input("\nPilih menu (0-6): ").strip()
+            pilihan = input(f"\nPilih menu (0-{len(MENU)}): ").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nProgram dihentikan.")
             break
@@ -50,7 +63,7 @@ def main():
                 # Ctrl+C di tengah fitur tidak boleh membuat program berhenti
                 print("\nOperasi dibatalkan, kembali ke menu.")
         else:
-            print("Pilihan tidak valid. Masukkan angka 0 sampai 6.")
+            print(f"Pilihan tidak valid. Masukkan angka 0 sampai {len(MENU)}.")
 
         jeda()
 

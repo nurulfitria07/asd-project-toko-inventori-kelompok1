@@ -161,3 +161,81 @@ undo.py       # Stack, rekam undo, Undo, Lihat aksi terakhir
 | U3: riwayat per produk (termasuk produk yang sudah dihapus) | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/a6a6dab242d8612468081cb121dd1b2c3f7402a1` |
 | U4: N riwayat terbaru | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/e4fe455485457e525b1d3781b09200b744cb7d46` |
 | U5: Lihat aksi terakhir | `https://github.com/nurulfitria07/asd-project-toko-inventori-kelompok1/commit/6ba9925bcc048867d67462c8ab698222fcef22c3` |
+
+## Deskripsi Sistem (Tahap 4)
+
+Pada Tahap 4, sistem dilengkapi antrean checkout. Pelanggan mendaftar bersama
+keranjang belanjanya dan dilayani sesuai urutan datang (FIFO) memakai Queue
+buatan sendiri (antrean.py). Saat pelanggan terdepan dilayani, seluruh keranjang
+diperiksa terhadap data produk saat itu, stok dikurangi, setiap produk yang dibeli
+dicatat ke riwayat sebagai aksi CHECKOUT, dan stack undo dikosongkan karena
+checkout adalah titik final.
+
+### Tahap 4: Antrean Checkout (Queue)
+
+| Kode | Fitur | Menu | Keterangan |
+|------|-------|------|------------|
+| Q1 | Queue | - | Class Queue buatan sendiri: enqueue, dequeue, front, is_empty, size, dan to_list (salinan untuk menampilkan). dequeue dan front pada antrean kosong mengembalikan None. |
+| Q2 | Masuk antrean | 12 | Pelanggan mendaftar dengan nama dan keranjang (kode produk dan jumlah). Nama tidak boleh kosong, keranjang minimal satu produk, produk harus ada, tidak boleh dobel, dan jumlah tidak boleh melebihi stok saat mendaftar. Nomor antrean naik hanya jika pendaftaran berhasil. |
+| Q3 | Layani pelanggan terdepan | 13 | Pelanggan dilihat dengan front(), seluruh keranjang diperiksa (putaran 1), operator mengonfirmasi, lalu stok dikurangi (putaran 2). Jika ada satu item bermasalah, transaksi gagal seluruhnya dan pelanggan dikeluarkan. Jawaban n membuat pelanggan tetap di depan. |
+| Q4 | Catat CHECKOUT ke riwayat | - | Satu catatan CHECKOUT per jenis produk di keranjang, berisi stok sebelum dan sesudah. Ikut dihitung di ringkasan menu 7. |
+| Q5 | Kosongkan stack undo | - | Setelah checkout berhasil, kosongkan_undo() mengosongkan stack undo sehingga aksi sebelumnya tidak dapat di-Undo lagi. |
+| Q6 | Lihat antrean | 14 | Menampilkan semua pelanggan yang menunggu dari yang terdepan, tanpa mengubah antrean (memakai to_list() dan `front()). |
+
+## Pembagian Tugas (Tahap 4)
+
+| Anggota | Branch | File | Tanggung jawab |
+|---------|--------|------|----------------|
+| Ikhwan Nurhakim Pratidina | q1-queue | antrean.py (Bagian 1), main.py, README.md | Q1 class Queue dan antrean global, kerangka antrean.py, menu 12, 13, 14, README |
+| Nurul Fitria | q2-masuk | antrean.py (Bagian 2), validasi.py | Q2 masuk_antrean() dan validator input_jumlah_item() |
+| Raysah Naysila Ulima Bahri | q5-q6 | antrean.py (Bagian 3), undo.py | Q5 kosongkan_undo(), Q6 lihat_antrean(), tampilan keranjang |
+| Angga Faisal Abi | q3-layani | antrean.py (Bagian 4) | Q3 layani_terdepan(): pemeriksaan dua putaran, pengurangan stok, pencatatan riwayat, dan pengosongan undo |
+| Nala Adyuta Insani | q4-checkout | riwayat.py | Q4 aksi CHECKOUT di riwayat, uji wajib a sampai e, dan screenshot |
+
+## Struktur Folder (tahap 4)
+
+├── main.py              # menu utama (0-14) dan routing ke fitur
+├── produk.py            # data produk (Array of Struct), F1 Tambah Produk, fungsi inti data
+├── validasi.py          # semua validasi input
+├── update.py            # F4 Update Stok, F5 Update Harga, fungsi inti pengubah data
+├── hapus.py             # F6 Hapus Produk
+├── tampilan.py          # format rupiah, tabel, F2 Tampil Semua Produk, tampilan riwayat (R2)
+├── pencarian.py         # F3 Cari Produk, R3 Riwayat per Produk
+├── riwayat.py           # Tahap 2: Doubly Linked List dan pencatatan riwayat (R1)
+├── riwayat_terbaru.py   # Tahap 2: R4 Riwayat Terbaru
+├── undo.py              # Tahap 3: Stack dan fitur Undo (U1 sampai U5)
+├── antrean.py           # Tahap 4: Queue dan antrean checkout (Q1 sampai Q6)
+└── README.md            # dokumentasi repository
+
+### 1. Struktur data dan alasannya (Ikhwan)
+
+Antrean checkout memakai Queue (FIFO) buatan sendiri (Queue di antrean.py,
+dengan deque sebagai wadah di dalam class). Pelanggan yang mendaftar lebih dulu harus
+dilayani lebih dulu, sehingga penambahan dilakukan di belakang (enqueue) dan
+pengambilan di depan (dequeue). Satu pelanggan disimpan sebagai satu dict berisi
+no_antrean, nama_pelanggan, dan keranjang. Keranjang hanya menyimpan kode produk
+dan jumlah. Harga dan stok selalu dibaca dari data produk saat pelanggan dilayani,
+sehingga mengikuti perubahan yang terjadi selama pelanggan menunggu. Nomor antrean naik
+hanya jika pendaftaran berhasil dan tidak dipakai ulang walau antrean sudah kosong.
+
+### 2. Alternatif yang tidak dipilih (Raysah)
+
+Stack (LIFO) akan melayani pelanggan yang datang paling akhir lebih dulu, sehingga tidak
+adil bagi yang sudah menunggu lama. Mengambil pelanggan dari riwayat Linked List juga
+tidak sesuai, karena riwayat adalah catatan yang hanya bertambah dan tidak boleh
+dihapus, sedangkan pelanggan yang selesai dilayani harus keluar dari antrean. List
+Python dengan pop(0) bisa meniru antrean, tetapi pengambilan di depan memakan O(n)
+karena elemen lain digeser, sedangkan deque.popleft() O(1).
+
+### 3. Kompleksitas operasi / Big O (Angga)
+
+n adalah jumlah pelanggan di antrean, k jumlah jenis produk di satu keranjang, dan
+p jumlah produk di daftar_produk.
+
+| Operasi | Kompleksitas |
+|---|---|
+| enqueue, dequeue, front, is_empty, size | O(1) |
+| to_list()` | O(n), karena menyalin seluruh isi antrean untuk ditampilkan |
+| masuk_antrean() | O(k · p): tiap produk di keranjang dicari berurutan di daftar_produk |
+| layani_terdepan() | O(k · p): dua putaran atas keranjang, tiap item mencari produk berurutan |
+| lihat_antrean() | O(n · k): menelusuri tiap pelanggan dan menjumlahkan isi keranjangnya |
